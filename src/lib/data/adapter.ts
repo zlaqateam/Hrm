@@ -41,7 +41,7 @@ export interface NewUserInput {
 }
 
 export interface DataAdapter {
-  mode: 'demo' | 'supabase';
+  mode: 'supabase';
 
   // auth
   signIn(email: string, password: string): Promise<SessionUser>;
@@ -66,8 +66,4 @@ export interface DataAdapter {
 
   // realtime
   subscribe(table: TableName, cb: () => void): () => void;
-
-  // demo only
-  resetDemo?(): void;
-  exportAll?(): Promise<Record<string, unknown[]>>;
 }

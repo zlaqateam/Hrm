@@ -1,16 +1,12 @@
 'use client';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Crown, Eye, EyeOff, LogIn, Moon, Sun, User, Users } from 'lucide-react';
+import { Eye, EyeOff, LogIn, Moon, Sun } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useTheme } from '@/lib/theme';
-import { DATA_MODE, SHOW_DEMO_LOGINS, db } from '@/lib/data';
-import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '@/lib/data/seed';
 import { errMsg } from '@/lib/format';
-import { Button, ErrorNote, Field, Input } from '@/components/ui';
+import { Button, ErrorNote, Input } from '@/components/ui';
 import { Wordmark } from '@/components/bits';
-
-const ROLE_ICON = [Crown, Users, User];
 
 export default function LoginPage() {
   const { user, loading, signIn, settings } = useAuth();
@@ -20,22 +16,22 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [err, setErr] = useState('');
-  const [busy, setBusy] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!loading && user) router.replace('/dashboard');
   }, [loading, user, router]);
 
-  async function go(e?: FormEvent, em = email, pw = password) {
-    e?.preventDefault();
-    setBusy(em);
+  async function go(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
     setErr('');
     try {
-      await signIn(em, pw);
+      await signIn(email, password);
       router.replace('/dashboard');
     } catch (x) {
       setErr(errMsg(x));
-      setBusy(null);
+      setBusy(false);
     }
   }
 
@@ -126,64 +122,10 @@ export default function LoginPage() {
               </div>
             </label>
             <ErrorNote text={err} />
-            <Button type="submit" className="h-10 w-full bg-[#6ec000] font-semibold text-black hover:bg-[#7ad400]" disabled={!!busy}>
-              <LogIn size={16} /> {busy === email && busy ? 'Signing in…' : 'Sign in'}
+            <Button type="submit" className="h-10 w-full bg-[#6ec000] font-semibold text-black hover:bg-[#7ad400]" disabled={busy}>
+              <LogIn size={16} /> {busy ? 'Signing in…' : 'Sign in'}
             </Button>
           </form>
-
-          {SHOW_DEMO_LOGINS && (
-            <div className="mt-4">
-              <div className="mb-2 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-wider text-white/50">
-                <span className="h-px flex-1 bg-white/15" /> Demo roles <span className="h-px flex-1 bg-white/15" />
-              </div>
-              <div className="space-y-1.5">
-                {DEMO_ACCOUNTS.map((a, i) => {
-                  const Icon = ROLE_ICON[i] ?? User;
-                  return (
-                    <button
-                      key={a.email}
-                      type="button"
-                      disabled={!!busy}
-                      onClick={() => {
-                        setEmail(a.email);
-                        setPassword(DEMO_PASSWORD);
-                        go(undefined, a.email, DEMO_PASSWORD);
-                      }}
-                      className="card-hover group flex w-full items-center gap-2.5 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-left text-white transition hover:border-[#6ec000]/60 hover:bg-white/[0.08] disabled:opacity-60"
-                    >
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/10 text-white transition group-hover:bg-[#6ec000] group-hover:text-black">
-                        <Icon size={15} />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-xs font-semibold leading-tight">{a.label}</span>
-                        <span className="block truncate text-[11px] text-white/60">{a.hint}</span>
-                      </span>
-                      {busy === a.email ? (
-                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-[#6ec000]" />
-                      ) : (
-                        <ArrowRight size={14} className="text-white/50 transition group-hover:translate-x-1 group-hover:text-[#6ec000]" />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="mt-2 flex items-center justify-between text-[11px] text-white/50">
-                <span>Pass: {DEMO_PASSWORD}</span>
-                {DATA_MODE === 'demo' && (
-                  <button
-                    type="button"
-                    className="underline hover:text-white/80"
-                    onClick={() => {
-                      db.resetDemo?.();
-                      location.reload();
-                    }}
-                  >
-                    Reset demo
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </div>

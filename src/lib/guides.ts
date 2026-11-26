@@ -120,7 +120,6 @@ export const FAQ: { q: string; a: string }[] = [
   { q: 'Do I need approval for tasks I add in My Day?', a: 'No. Add anything you work on. Your manager can see it and comment, but does not approve it.' },
   { q: 'Why is attendance not shown for me?', a: 'Attendance may be switched off for your role (for example remote work). It is then left out of your score.' },
   { q: 'How is my score calculated?', a: 'A weighted mix of attendance, punctuality, OKRs, KPIs and tasks. Parts that are not tracked for you are left out and the rest is scaled up.' },
-  { q: 'I am in demo mode. Is my data safe?', a: 'Demo mode keeps data in this browser only. Use Profile → Export my data regularly, and do not clear browser data. Moving to the live database fixes this.' },
   { q: 'How do I replay the tour?', a: 'Open Help and tap “Replay the tour”.' },
 ];
 

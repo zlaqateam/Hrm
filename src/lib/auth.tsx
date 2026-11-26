@@ -1,8 +1,7 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { db } from './data';
-import { defaultSettings } from './data/seed';
-import { normalizeSettings } from './data/upgrade';
+import { defaultSettings, normalizeSettings } from './data/defaults';
 import { setOrgSoundEnabled } from './delight';
 import type { OrgSettings, Profile } from './types';
 

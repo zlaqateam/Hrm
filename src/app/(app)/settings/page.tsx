@@ -1,9 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUp, Download, LocateFixed, Plus, RotateCcw, Save, Volume2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, LocateFixed, Plus, Save, Volume2, X } from 'lucide-react';
 import { useToast } from '@/lib/toast';
 import { useMe } from '@/lib/auth';
-import { DATA_MODE, db } from '@/lib/data';
+import { db } from '@/lib/data';
 import { isSoundEnabled, playSfx, setSoundEnabled } from '@/lib/delight';
 import { errMsg } from '@/lib/format';
 import { MODULES, ROLE_LABEL, TRACKING_KEYS, WIDGETS, WIDGET_FEATURE, DEFAULT_TRACKING, type BreakType, type OrgSettings, type Role, type TrackingPreset, type WidgetId } from '@/lib/types';
@@ -324,40 +324,9 @@ function Settings() {
         {tab === 'data' && (
           <Card className="space-y-4">
             <p className="text-sm">
-              Data mode: <Badge tone={DATA_MODE === 'demo' ? 'amber' : 'green'}>{DATA_MODE}</Badge>
+              Data mode: <Badge tone="green">supabase</Badge>
             </p>
-            {DATA_MODE === 'demo' ? (
-              <>
-                <p className="text-sm text-neutral-600">Demo data lives in this browser only. Export a JSON backup or reset to the original demo data.</p>
-                <div className="flex gap-2">
-                  <Button
-                    variant="secondary"
-                    onClick={async () => {
-                      const data = await db.exportAll?.();
-                      const a = document.createElement('a');
-                      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-                      a.download = 'zlaqa-team-os-backup.json';
-                      a.click();
-                    }}
-                  >
-                    <Download size={16} /> Export JSON
-                  </Button>
-                  <Button
-                    variant="danger"
-                    onClick={() => {
-                      if (confirm('Reset all demo data? You will be signed out.')) {
-                        db.resetDemo?.();
-                        location.href = '/login';
-                      }
-                    }}
-                  >
-                    <RotateCcw size={16} /> Reset demo
-                  </Button>
-                </div>
-              </>
-            ) : (
-              <p className="text-sm text-neutral-600">Connected to Supabase. Use Supabase backups (Database → Backups) or pg_dump for exports.</p>
-            )}
+            <p className="text-sm text-neutral-600">Connected to Supabase. Use Supabase backups (Database → Backups) or pg_dump for exports.</p>
           </Card>
         )}
       </div>

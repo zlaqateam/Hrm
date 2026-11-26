@@ -1,10 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useMe } from '@/lib/auth';
-import { DATA_MODE, db } from '@/lib/data';
-import { Download, Eye, EyeOff, ShieldAlert, Volume2 } from 'lucide-react';
+import { db } from '@/lib/data';
+import { Eye, EyeOff, Volume2 } from 'lucide-react';
 import { isSoundEnabled, playSfx, setSoundEnabled } from '@/lib/delight';
-import { todayStr } from '@/lib/format';
 import { useTable } from '@/lib/hooks';
 import { errMsg, fmtDate } from '@/lib/format';
 import { ROLE_LABEL } from '@/lib/types';
@@ -143,59 +142,6 @@ export default function ProfilePage() {
           </div>
         </div>
       </Card>
-      {DATA_MODE === 'demo' && <ExportMine />}
     </div>
-  );
-}
-
-/** Demo mode keeps data in each browser. This file is how it gets into the live database later. */
-function ExportMine() {
-  const { me } = useMe();
-  const [done, setDone] = useState('');
-  async function run() {
-    const data = (await db.exportAll?.()) ?? {};
-    const own = ['attendance', 'breaks', 'tasks', 'kpi_entries', 'leave_requests', 'announcement_reads', 'task_comments', 'kudos', 'messages'];
-    const mine: Record<string, number> = {};
-    for (const t of own) {
-      const rows = (data[t] ?? []) as { user_id?: string; assignee_id?: string; created_by?: string; from_id?: string; sender_id?: string }[];
-      mine[t] = rows.filter((r) => [r.user_id, r.assignee_id, r.created_by, r.from_id, r.sender_id].includes(me.id)).length;
-    }
-    // selfie photos taken in this browser (only mine; others' stay private)
-    let files: Record<string, string> = {};
-    try {
-      const all = JSON.parse(localStorage.getItem('zlaqa_os_demo_files') || '{}') as Record<string, string>;
-      files = Object.fromEntries(Object.entries(all).filter(([k]) => k.startsWith(me.id + '/')));
-    } catch {
-      /* none */
-    }
-    const payload = {
-      files,
-      _meta: { app: 'zlaqa-team-os', format: 1, data_version: 3, exported_at: new Date().toISOString(), exported_by: { id: me.id, email: me.email, name: me.full_name, role: me.role }, my_counts: mine },
-      data,
-    };
-    const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `zlaqa-export-${me.email.split('@')[0]}-${todayStr()}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-    setDone(`Saved. ${mine.attendance ?? 0} attendance days and ${mine.tasks ?? 0} tasks of yours are in the file.`);
-  }
-  return (
-    <Card className="mt-5 border-amber-300 bg-amber-50/60 dark:bg-amber-500/10">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <ShieldAlert className="shrink-0 text-amber-600" />
-        <div className="flex-1">
-          <div className="font-semibold">Back up my data</div>
-          <p className="text-sm text-neutral-600">
-            We are in demo mode, so your check-ins live only in this browser on this device. Download a backup now and then, and send it to the Super Admin when we move to the live system. Never clear this browser&apos;s site data.
-          </p>
-          {done && <p className="mt-1 text-sm font-medium text-emerald-700">{done}</p>}
-        </div>
-        <Button onClick={run}>
-          <Download size={16} /> Export my data
-        </Button>
-      </div>
-    </Card>
   );
 }

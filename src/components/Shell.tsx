@@ -7,7 +7,6 @@ import {
   Megaphone, Menu, MessageSquare, Moon, Search, Settings, ShieldCheck, Sun, Target, TrendingUp, UserCog, Users, X,
 } from 'lucide-react';
 import { useMe } from '@/lib/auth';
-import { DATA_MODE } from '@/lib/data';
 import { useNow, useTable } from '@/lib/hooks';
 import { useTheme } from '@/lib/theme';
 import { fmtMinutes, startOfToday, todayStr } from '@/lib/format';
@@ -202,11 +201,6 @@ export function Shell({ children }: { children: ReactNode }) {
         <button onClick={() => setConfirmSignOut(true)} className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-neutral-600 transition hover:bg-neutral-100">
           <LogOut size={16} /> Sign out
         </button>
-        {DATA_MODE === 'demo' && (
-          <div className="mt-2 px-3">
-            <Badge tone="amber">Demo mode · data stays in this browser</Badge>
-          </div>
-        )}
       </div>
     </div>
   );

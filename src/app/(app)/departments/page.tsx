@@ -96,6 +96,7 @@ function Departments() {
 }
 
 function DeptForm({ initial, people, onClose }: { initial: Partial<Department>; people: { id: string; full_name: string }[]; onClose: () => void }) {
+  const { me } = useMe();
   const [name, setName] = useState(initial.name ?? '');
   const [description, setDescription] = useState(initial.description ?? '');
   const [color, setColor] = useState(initial.color ?? '#059669');
@@ -113,7 +114,7 @@ function DeptForm({ initial, people, onClose }: { initial: Partial<Department>; 
       if (initial.id) await db.update('departments', initial.id, row);
       else {
         const d = await db.insert('departments', row);
-        await db.insert('channels', { name: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), description: `${name} team`, type: 'department', department_id: d.id, member_ids: [], created_by: head || people[0]?.id });
+        await db.insert('channels', { name: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), description: `${name} team`, type: 'department', department_id: d.id, member_ids: [], created_by: me.id });
       }
       onClose();
     } catch (e) {

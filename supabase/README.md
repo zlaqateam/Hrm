@@ -19,15 +19,13 @@
 - Profiles: members can't change their own role, department, manager, status, code or designation (trigger).
 - Settings, departments, audit log: Super Admin only.
 
-## Seed
-```bash
-npm run seed:supabase
-```
-Creates 12 demo logins (`*@zlaqa.demo` / `Zlaqa@123`) and all demo data. Delete them before going live.
+## Bootstrap first Super Admin
+1. Run `0001_schema.sql`, `0003_v2_features.sql`, `0004_v3_kpis_tracking.sql`, and `0005_calendar_events.sql` in order in Supabase SQL Editor.
+2. Create your first user in **Authentication → Users → Add user** (with Auto Confirm enabled).
+3. Update the email in `migrations/0002_first_super_admin.sql` and run it in Supabase SQL Editor.
 
 ## Production checklist
-- [ ] Disable public email sign-ups
-- [ ] `NEXT_PUBLIC_SHOW_DEMO_LOGINS=false`
-- [ ] Service role key only in server env
+- [ ] Disable public email sign-ups (Authentication → Providers → Email)
+- [ ] Service role key (`SUPABASE_SERVICE_ROLE_KEY`) only in server env (Vercel Project Settings)
 - [ ] Enable Point-in-Time Recovery or daily backups
 - [ ] Decide selfie retention period and tell employees
