@@ -433,7 +433,7 @@ create policy tpl_write on public.okr_templates for all to authenticated using (
 
 -- channels & messages
 create policy ch_read on public.channels for select to authenticated using (public.can_see_channel(id));
-create policy ch_insert on public.channels for insert to authenticated with check (created_by = auth.uid() and (public.is_admin_or_above() or type = 'private'));
+create policy ch_insert on public.channels for insert to authenticated with check (public.is_super_admin() or (created_by = auth.uid() and (public.is_admin_or_above() or type = 'private')));
 create policy ch_update on public.channels for update to authenticated using (created_by = auth.uid() or public.is_super_admin());
 create policy ch_delete on public.channels for delete to authenticated using (created_by = auth.uid() or public.is_super_admin());
 

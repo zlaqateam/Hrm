@@ -114,7 +114,12 @@ function DeptForm({ initial, people, onClose }: { initial: Partial<Department>; 
       if (initial.id) await db.update('departments', initial.id, row);
       else {
         const d = await db.insert('departments', row);
-        await db.insert('channels', { name: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), description: `${name} team`, type: 'department', department_id: d.id, member_ids: [], created_by: me.id });
+        try {
+          await db.insert('channels', { name: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), description: `${name} team`, type: 'department', department_id: d.id, member_ids: [], created_by: me.id });
+        } catch (chErr) {
+          await db.remove('departments', d.id).catch(() => {});
+          throw chErr;
+        }
       }
       onClose();
     } catch (e) {
