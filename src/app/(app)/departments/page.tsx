@@ -4,6 +4,7 @@ import { useTable } from '@/lib/hooks';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useMe } from '@/lib/auth';
 import { db } from '@/lib/data';
+import { supabase } from '@/lib/data/supabase';
 import { useWorkspace } from '@/lib/workspace';
 import { errMsg, todayStr } from '@/lib/format';
 import { krsOf, objectiveProgress } from '@/lib/metrics';
@@ -113,12 +114,24 @@ function DeptForm({ initial, people, onClose }: { initial: Partial<Department>; 
       const row = { name, description, color, head_id: head || null, dashboard_widgets: custom ? widgets : null, default_preset_id: preset || null };
       if (initial.id) await db.update('departments', initial.id, row);
       else {
-        const d = await db.insert('departments', row);
-        try {
-          await db.insert('channels', { name: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), description: `${name} team`, type: 'department', department_id: d.id, member_ids: [], created_by: me.id });
-        } catch (chErr) {
-          await db.remove('departments', d.id).catch(() => {});
-          throw chErr;
+        const { data: sess } = await supabase().auth.getSession();
+        const res = await fetch('/api/admin/departments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sess.session?.access_token ?? ''}` },
+          body: JSON.stringify(row),
+        });
+        if (res.status === 500) {
+          // Fallback if SUPABASE_SERVICE_ROLE_KEY is not set in server env
+          const d = await db.insert('departments', row);
+          try {
+            await db.insert('channels', { name: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'department', description: `${name} team`, type: 'department', department_id: d.id, member_ids: [], created_by: me.id });
+          } catch (chErr) {
+            await db.remove('departments', d.id).catch(() => {});
+            throw chErr;
+          }
+        } else if (!res.ok) {
+          const json = await res.json().catch(() => ({}));
+          throw new Error(json.error ?? 'Could not create department');
         }
       }
       onClose();
