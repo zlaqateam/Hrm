@@ -5,6 +5,13 @@ import type { DataAdapter, ListOptions, NewUserInput } from './adapter';
 import type { Profile, TableName, Tables } from '../types';
 
 let client: SupabaseClient | null = null;
+const LOCAL_EVENT = 'zlaqa-sb-sync';
+
+export function emitTableChange(table: TableName) {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(LOCAL_EVENT, { detail: table }));
+  }
+}
 
 export function supabase(): SupabaseClient {
   if (!client) {
@@ -60,6 +67,7 @@ export const supabaseAdapter: DataAdapter = {
     });
     const json = await res.json();
     if (!res.ok) throw new Error(json.error ?? 'Could not create user');
+    emitTableChange('profiles');
     return json as Profile;
   },
 
@@ -78,14 +86,19 @@ export const supabaseAdapter: DataAdapter = {
     return check(res) as Tables[K] | null;
   },
   async insert<K extends TableName>(table: K, row: Partial<Tables[K]>) {
-    return check(await supabase().from(table).insert(row as Record<string, unknown>).select().single()) as Tables[K];
+    const out = check(await supabase().from(table).insert(row as Record<string, unknown>).select().single()) as Tables[K];
+    emitTableChange(table);
+    return out;
   },
   async update<K extends TableName>(table: K, id: string | number, patch: Partial<Tables[K]>) {
-    return check(await supabase().from(table).update(patch as Record<string, unknown>).eq('id', id).select().single()) as Tables[K];
+    const out = check(await supabase().from(table).update(patch as Record<string, unknown>).eq('id', id).select().single()) as Tables[K];
+    emitTableChange(table);
+    return out;
   },
   async remove<K extends TableName>(table: K, id: string | number) {
     const { error } = await supabase().from(table).delete().eq('id', id);
     if (error) throw new Error(error.message);
+    emitTableChange(table);
   },
 
   async uploadFile(bucket, path, dataUrl) {
@@ -101,11 +114,16 @@ export const supabaseAdapter: DataAdapter = {
   },
 
   subscribe(table, cb) {
+    const onLocal = (e: Event) => {
+      if ((e as CustomEvent).detail === table) cb();
+    };
+    if (typeof window !== 'undefined') window.addEventListener(LOCAL_EVENT, onLocal);
     const channel = supabase()
       .channel(`rt-${table}-${Math.random().toString(36).slice(2)}`)
       .on('postgres_changes', { event: '*', schema: 'public', table }, () => cb())
       .subscribe();
     return () => {
+      if (typeof window !== 'undefined') window.removeEventListener(LOCAL_EVENT, onLocal);
       supabase().removeChannel(channel);
     };
   },

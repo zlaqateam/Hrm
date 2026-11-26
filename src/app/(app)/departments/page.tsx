@@ -4,7 +4,7 @@ import { useTable } from '@/lib/hooks';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useMe } from '@/lib/auth';
 import { db } from '@/lib/data';
-import { supabase } from '@/lib/data/supabase';
+import { supabase, emitTableChange } from '@/lib/data/supabase';
 import { useWorkspace } from '@/lib/workspace';
 import { errMsg, todayStr } from '@/lib/format';
 import { krsOf, objectiveProgress } from '@/lib/metrics';
@@ -132,6 +132,9 @@ function DeptForm({ initial, people, onClose }: { initial: Partial<Department>; 
         } else if (!res.ok) {
           const json = await res.json().catch(() => ({}));
           throw new Error(json.error ?? 'Could not create department');
+        } else {
+          emitTableChange('departments');
+          emitTableChange('channels');
         }
       }
       onClose();
